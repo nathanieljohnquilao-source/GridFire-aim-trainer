@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRIDFIRE — Aim Trainer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── Menu screen ─────────────────────────────────────────────────────── -->
+  <div id="menu" class="screen active">
+    <div class="menu-bg"></div>
+    <div class="menu-content">
+      <div class="logo">
+        <span class="logo-grid">GRID</span><span class="logo-fire">FIRE</span>
+        <div class="logo-sub">PRECISION AIM TRAINER</div>
+      </div>
+
+      <div class="mode-grid">
+        <div class="mode-card selected" data-mode="precision">
+          <div class="mode-icon">◎</div>
+          <div class="mode-name">PRECISION</div>
+          <div class="mode-desc">Static targets. Pure accuracy. One shot per target.</div>
+          <div class="mode-tag">BEGINNER</div>
+        </div>
+        <div class="mode-card" data-mode="tracking">
+          <div class="mode-icon">⊕</div>
+          <div class="mode-name">TRACKING</div>
+          <div class="mode-desc">Targets move. Stay on them as long as possible.</div>
+          <div class="mode-tag">INTERMEDIATE</div>
+        </div>
+        <div class="mode-card" data-mode="flick">
+          <div class="mode-icon">⊗</div>
+          <div class="mode-name">FLICK</div>
+          <div class="mode-desc">Targets appear and vanish fast. React instantly.</div>
+          <div class="mode-tag">ADVANCED</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div class="setting-group">
+          <label>SENSITIVITY</label>
+          <div class="slider-wrap">
+            <input type="range" id="sens-slider" min="1" max="20" value="8">
+            <span id="sens-val">8</span>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>DURATION</label>
+          <div class="btn-group">
+            <button class="dur-btn selected" data-dur="30">30s</button>
+            <button class="dur-btn" data-dur="60">60s</button>
+            <button class="dur-btn" data-dur="120">120s</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>TARGET SIZE</label>
+          <div class="btn-group">
+            <button class="size-btn" data-size="small">S</button>
+            <button class="size-btn selected" data-size="medium">M</button>
+            <button class="size-btn" data-size="large">L</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="play-btn" class="play-btn">
+        <span>ENTER RANGE</span>
+        <svg width="16" height="16" viewBox="0 0 16 16"><polygon points="3,1 15,8 3,15" fill="currentColor"/></svg>
+      </button>
+
+      <div class="best-scores" id="best-scores"></div>
+    </div>
+  </div>
+
+  <!-- ── Game screen ─────────────────────────────────────────────────────── -->
+  <div id="game" class="screen">
+
+    <!-- HUD top bar -->
+    <div id="hud">
+      <div class="hud-block">
+        <div class="hud-label">SCORE</div>
+        <div class="hud-val" id="hud-score">0</div>
+      </div>
+      <div class="hud-block center">
+        <div class="hud-label">TIME</div>
+        <div class="hud-val timer" id="hud-timer">30</div>
+        <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+      </div>
+      <div class="hud-block right">
+        <div class="hud-label">ACC</div>
+        <div class="hud-val" id="hud-acc">—</div>
+      </div>
+    </div>
+
+    <!-- Stat pills -->
+    <div id="stat-pills">
+      <div class="pill" id="pill-hits"><span class="pill-n" id="hits-n">0</span><span class="pill-l">HIT</span></div>
+      <div class="pill" id="pill-miss"><span class="pill-n" id="miss-n">0</span><span class="pill-l">MISS</span></div>
+      <div class="pill"><span class="pill-n" id="streak-n">0</span><span class="pill-l">STREAK</span></div>
+    </div>
+
+    <!-- 3D canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Crosshair -->
+    <div id="crosshair">
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+      <div class="ch-dot"></div>
+    </div>
+
+    <!-- Click-to-lock overlay -->
+    <div id="lock-overlay">
+      <div class="lock-content">
+        <div class="lock-icon">⊕</div>
+        <div class="lock-title">CLICK TO LOCK IN</div>
+        <div class="lock-sub">Mouse will be captured for aiming<br>Press <kbd>ESC</kbd> to exit</div>
+      </div>
+    </div>
+
+    <!-- Hit flash -->
+    <div id="hit-flash"></div>
+    <!-- Miss flash -->
+    <div id="miss-flash"></div>
+
+  </div>
+
+  <!-- ── Results screen ──────────────────────────────────────────────────── -->
+  <div id="results" class="screen">
+    <div class="results-content">
+      <div class="results-header">
+        <div class="results-mode" id="res-mode">PRECISION</div>
+        <div class="results-title" id="res-title">SESSION COMPLETE</div>
+      </div>
+
+      <div class="score-hero">
+        <div class="score-hero-val" id="res-score">0</div>
+        <div class="score-hero-label">POINTS</div>
+      </div>
+
+      <div class="stats-grid" id="res-stats"></div>
+
+      <div class="perf-bar-section">
+        <div class="perf-label">ACCURACY</div>
+        <div class="perf-bar-wrap">
+          <div class="perf-bar" id="res-acc-bar"></div>
+          <span class="perf-bar-val" id="res-acc-val">0%</span>
+        </div>
+      </div>
+
+      <div class="results-rank" id="res-rank"></div>
+
+      <div class="results-btns">
+        <button id="retry-btn" class="btn-secondary">↺ RETRY</button>
+        <button id="menu-btn"  class="btn-primary">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
